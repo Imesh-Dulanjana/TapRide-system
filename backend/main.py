@@ -14,6 +14,7 @@ from database import (
     dispose_engine,
 )
 from wallet_db import get_connection, get_wallet_balance, init_db, record_topup
+from qr_boarding import generate_qr_token, init_boarding_db, verify_and_consume_qr_token
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("tapride")
@@ -37,6 +38,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     conn = get_connection(WALLET_DB_PATH)
     try:
         init_db(conn)
+        init_boarding_db(conn)
     finally:
         conn.close()
 
@@ -57,6 +59,19 @@ app = FastAPI(
 class TopUpRequest(BaseModel):
     amount: float
     reference: str | None = None
+
+
+class QRTokenRequest(BaseModel):
+    passenger_id: int
+    route_id: str
+
+
+class ConductorScanRequest(BaseModel):
+    token: str
+    conductor_id: int
+    stage_from: str
+    stage_to: str
+    fare: float
 
 
 @app.get("/")
@@ -112,5 +127,36 @@ def wallet_topup(passenger_id: int, body: TopUpRequest):
             "reference": tx.reference,
             "created_at": tx.created_at,
         }
+    finally:
+        conn.close()
+
+
+@app.post("/api/v1/boarding/qr-token", status_code=201)
+def create_boarding_qr_token(body: QRTokenRequest):
+    """Generate a signed rolling QR token valid for 30 seconds (TAP-97)."""
+    try:
+        return generate_qr_token(body.passenger_id, body.route_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/v1/conductor/scan")
+def conductor_scan_qr(body: ConductorScanRequest):
+    """Verify QR signature, reject replays, deduct fare atomically, and log boarding (TAP-97)."""
+    conn = get_connection(WALLET_DB_PATH)
+    try:
+        init_db(conn)
+        init_boarding_db(conn)
+        try:
+            return verify_and_consume_qr_token(
+                conn,
+                token=body.token,
+                conductor_id=body.conductor_id,
+                stage_from=body.stage_from,
+                stage_to=body.stage_to,
+                fare=body.fare,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
     finally:
         conn.close()
