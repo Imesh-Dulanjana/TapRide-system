@@ -11,11 +11,28 @@ import PublicRoutesPage from './pages/PublicRoutesPage'
 import ScanPage from './pages/passenger/ScanPage'
 import JourneyDetailPage from './pages/passenger/JourneyDetailPage'
 import ProfilePage from './pages/passenger/ProfilePage'
+
 import ConductorHome from './pages/conductor/ConductorHome'
 import BusQrPage from './pages/conductor/BusQrPage'
 import AssistPage from './pages/conductor/AssistPage'
 import CashTicketPage from './pages/conductor/CashTicketPage'
 import DriverHome from './pages/driver/DriverHome'
+
+import OwnerDashboard from './pages/OwnerDashboard'
+import FleetPage from './pages/owner/FleetPage'
+import CrewPage from './pages/owner/CrewPage'
+import ReportsPage from './pages/owner/ReportsPage'
+import SettlementPage from './pages/owner/SettlementPage'
+import AdminOverview from './pages/admin/AdminOverview'
+import ApprovalsPage from './pages/admin/ApprovalsPage'
+import RoutesPage from './pages/admin/RoutesPage'
+import UsersPage from './pages/admin/UsersPage'
+import ExceptionsPage from './pages/admin/ExceptionsPage'
+import TransactionsPage from './pages/admin/TransactionsPage'
+import PayoutsPage from './pages/admin/PayoutsPage'
+import NotificationsPage from './pages/admin/NotificationsPage'
+import AdminSettingsPage from './pages/AdminSettingsPage'
+
 
 function ChangePasswordRoute() {
   const { user, checking } = useAuth()
@@ -74,12 +91,26 @@ export default function App() {
 
           <Route element={<RequireRole roles={['owner']} />}>
             <Route element={<Shell />}>
+              <Route path="/owner" element={<OwnerDashboard />} />
+              <Route path="/owner/fleet" element={<FleetPage />} />
+              <Route path="/owner/crew" element={<CrewPage />} />
+              <Route path="/owner/reports" element={<ReportsPage />} />
+              <Route path="/owner/settlements" element={<SettlementPage />} />
               <Route path="/owner/account" element={<AccountPage />} />
             </Route>
           </Route>
 
           <Route element={<RequireRole roles={['admin']} />}>
             <Route element={<Shell />}>
+              <Route path="/admin" element={<AdminOverview />} />
+              <Route path="/admin/approvals" element={<ApprovalsPage />} />
+              <Route path="/admin/routes" element={<RoutesPage />} />
+              <Route path="/admin/users" element={<UsersPage />} />
+              <Route path="/admin/exceptions" element={<ExceptionsPage />} />
+              <Route path="/admin/transactions" element={<TransactionsPage />} />
+              <Route path="/admin/payouts" element={<PayoutsPage />} />
+              <Route path="/admin/notifications" element={<NotificationsPage />} />
+              <Route path="/admin/settings" element={<AdminSettingsPage />} />
               <Route path="/admin/account" element={<AccountPage />} />
             </Route>
           </Route>
