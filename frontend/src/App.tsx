@@ -8,6 +8,7 @@ import LandingPage from './pages/LandingPage'
 import AuthPage from './pages/auth/AuthPage'
 import AccountPage, { ForcedPasswordChange } from './pages/AccountPage'
 import PublicRoutesPage from './pages/PublicRoutesPage'
+import FaqPage from './pages/FaqPage'
 import PassengerHome from './pages/passenger/PassengerHome'
 import ScanPage from './pages/passenger/ScanPage'
 import TopUpPage, { TopUpReturnPage } from './pages/passenger/TopUpPage'
@@ -64,6 +65,7 @@ export default function App() {
           <Route path="/forgot-password" element={<AuthPage mode="forgot" />} />
           <Route path="/change-password" element={<ChangePasswordRoute />} />
           <Route path="/routes" element={<PublicRoutesPage />} />
+          <Route path="/faq" element={<FaqPage />} />
 
           <Route element={<RequireRole roles={['passenger']} />}>
             <Route element={<Shell />}>
