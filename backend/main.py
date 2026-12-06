@@ -21,7 +21,7 @@ from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from config import get_settings
 from database import DatabaseUnavailable, check_connection, database_status, dispose_engine
 from deps import AppError
-from routers import auth
+from routers import admin, auth, owner, public
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("tapride")
@@ -154,5 +154,5 @@ def database_health() -> JSONResponse:
     return JSONResponse(status_code=200 if status["status"] == "connected" else 503, content=status)
 
 
-for module in (auth,):
+for module in (auth, owner, admin, public):
     app.include_router(module.router)
