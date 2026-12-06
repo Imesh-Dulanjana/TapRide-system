@@ -7,7 +7,15 @@ import { Spinner } from './components/ui'
 import LandingPage from './pages/LandingPage'
 import AuthPage from './pages/auth/AuthPage'
 import AccountPage, { ForcedPasswordChange } from './pages/AccountPage'
+import PublicRoutesPage from './pages/PublicRoutesPage'
+import ScanPage from './pages/passenger/ScanPage'
+import JourneyDetailPage from './pages/passenger/JourneyDetailPage'
 import ProfilePage from './pages/passenger/ProfilePage'
+import ConductorHome from './pages/conductor/ConductorHome'
+import BusQrPage from './pages/conductor/BusQrPage'
+import AssistPage from './pages/conductor/AssistPage'
+import CashTicketPage from './pages/conductor/CashTicketPage'
+import DriverHome from './pages/driver/DriverHome'
 
 function ChangePasswordRoute() {
   const { user, checking } = useAuth()
@@ -37,21 +45,29 @@ export default function App() {
           <Route path="/register/owner" element={<AuthPage mode="register-owner" />} />
           <Route path="/forgot-password" element={<AuthPage mode="forgot" />} />
           <Route path="/change-password" element={<ChangePasswordRoute />} />
+          <Route path="/routes" element={<PublicRoutesPage />} />
 
           <Route element={<RequireRole roles={['passenger']} />}>
             <Route element={<Shell />}>
+              <Route path="/passenger/scan" element={<ScanPage />} />
+              <Route path="/passenger/journeys/:id" element={<JourneyDetailPage />} />
               <Route path="/passenger/profile" element={<ProfilePage />} />
             </Route>
           </Route>
 
           <Route element={<RequireRole roles={['conductor']} />}>
             <Route element={<Shell />}>
+              <Route path="/conductor" element={<ConductorHome />} />
+              <Route path="/conductor/bus-qr" element={<BusQrPage />} />
+              <Route path="/conductor/assist" element={<AssistPage />} />
+              <Route path="/conductor/cash" element={<CashTicketPage />} />
               <Route path="/conductor/account" element={<AccountPage />} />
             </Route>
           </Route>
 
           <Route element={<RequireRole roles={['driver']} />}>
             <Route element={<Shell />}>
+              <Route path="/driver" element={<DriverHome />} />
               <Route path="/driver/account" element={<AccountPage />} />
             </Route>
           </Route>
