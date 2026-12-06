@@ -55,6 +55,7 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
           <p><Link className="font-bold text-[#2156e8]" to="/forgot-password">Forgot password?</Link></p>
           <p className="text-[#6e7a91]">New passenger? <Link className="font-bold text-[#2156e8]" to="/register">Create an account</Link></p>
           <p className="text-[#6e7a91]">Bus operator? <Link className="font-bold text-[#2156e8]" to="/register/owner">Register your business</Link></p>
+          <p className="text-[#6e7a91]">Need help? <Link className="font-bold text-[#2156e8]" to="/faq">Read the FAQ</Link></p>
           <p className="pt-2 text-xs text-[#6e7a91]">Conductors and drivers get their account from their bus owner.</p>
         </div>
       </Shell>
