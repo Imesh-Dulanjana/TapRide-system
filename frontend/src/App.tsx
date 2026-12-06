@@ -8,8 +8,12 @@ import LandingPage from './pages/LandingPage'
 import AuthPage from './pages/auth/AuthPage'
 import AccountPage, { ForcedPasswordChange } from './pages/AccountPage'
 import PublicRoutesPage from './pages/PublicRoutesPage'
+import PassengerHome from './pages/passenger/PassengerHome'
 import ScanPage from './pages/passenger/ScanPage'
+import TopUpPage, { TopUpReturnPage } from './pages/passenger/TopUpPage'
+import JourneyHistoryPage from './pages/JourneyHistoryPage'
 import JourneyDetailPage from './pages/passenger/JourneyDetailPage'
+import WalletQrPage from './pages/passenger/WalletQrPage'
 import ProfilePage from './pages/passenger/ProfilePage'
 import ConductorHome from './pages/conductor/ConductorHome'
 import BusQrPage from './pages/conductor/BusQrPage'
@@ -63,8 +67,13 @@ export default function App() {
 
           <Route element={<RequireRole roles={['passenger']} />}>
             <Route element={<Shell />}>
+              <Route path="/passenger" element={<PassengerHome />} />
               <Route path="/passenger/scan" element={<ScanPage />} />
+              <Route path="/passenger/topup" element={<TopUpPage />} />
+              <Route path="/passenger/topup/return" element={<TopUpReturnPage />} />
+              <Route path="/passenger/history" element={<JourneyHistoryPage />} />
               <Route path="/passenger/journeys/:id" element={<JourneyDetailPage />} />
+              <Route path="/passenger/wallet-qr" element={<WalletQrPage />} />
               <Route path="/passenger/profile" element={<ProfilePage />} />
             </Route>
           </Route>
