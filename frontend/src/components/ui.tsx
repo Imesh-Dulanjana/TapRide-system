@@ -111,7 +111,7 @@ export function Alert({ tone = 'info', children, className, onClose }: {
       <span className="mt-0.5">{TONE[tone].icon}</span>
       <div className="min-w-0 flex-1">{children}</div>
       {onClose && (
-        <button type="button" onClick={onClose} aria-label="Dismiss" className="opacity-70 hover:opacity-100">
+        <button type="button" onClick={onClose} aria-label="Dismiss" title="Dismiss" className="opacity-70 hover:opacity-100">
           <X className="h-4 w-4" />
         </button>
       )}
@@ -183,7 +183,7 @@ export function Modal({ open, title, onClose, children, footer, wide }: {
       <div className={cx('max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl', wide ? 'sm:max-w-3xl' : 'sm:max-w-lg')}>
         <div className="sticky top-0 flex items-center justify-between border-b border-[#e4eaf3] bg-white px-5 py-3">
           <h2 className="font-['Manrope',sans-serif] text-base font-extrabold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-1 text-[#6e7a91] hover:bg-[#f5f8fd]">
+          <button type="button" onClick={onClose} aria-label="Close" title="Close" className="rounded-lg p-1 text-[#6e7a91] hover:bg-[#f5f8fd]">
             <X className="h-5 w-5" />
           </button>
         </div>
