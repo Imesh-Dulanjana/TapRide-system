@@ -1,0 +1,92 @@
+"""Stripe top-up (mocked gateway), Brevo status, reports, settings and audit (FR-4, FR-20..FR-35)."""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import time
+
+import httpx
+import pytest
+
+from conftest import auth
+
+
+class _Resp:
+    def __init__(self, status, body):
+        self.status_code = status
+        self._body = body
+        self.text = json.dumps(body)
+
+    def json(self):
+        return self._body
+
+
+@pytest.fixture()
+def stripe_on(monkeypatch):
+    from config import get_settings
+
+    monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_dummy_for_unit_tests")
+    monkeypatch.setenv("STRIPE_WEBHOOK_SECRET", "whsec_unit_test")
+    get_settings.cache_clear()
+    yield
+    monkeypatch.delenv("STRIPE_SECRET_KEY")
+    monkeypatch.delenv("STRIPE_WEBHOOK_SECRET")
+    get_settings.cache_clear()
+
+
+def test_topup_unavailable_without_stripe_config(client, world):
+    r = client.post("/api/v1/passenger/topups", headers=auth(world["pax_token"]), json={"amount": 500})
+    assert r.status_code == 503
+    assert client.get("/api/v1/passenger/wallet", headers=auth(world["pax_token"])).json()["balance"] == 1000
+
+
+def test_topup_amount_limits(client, world, stripe_on):
+    r = client.post("/api/v1/passenger/topups", headers=auth(world["pax_token"]), json={"amount": 50})
+    assert r.status_code == 422
+
+
+def test_topup_credited_only_after_paid_confirmation(client, world, stripe_on, monkeypatch):
+    calls = []
+    state = {"payment_status": "unpaid", "status": "open"}
+
+    def fake_request(method, url, data=None, auth=None, timeout=None):
+        calls.append((method, url))
+        if method == "POST" and url.endswith("/v1/checkout/sessions"):
+            assert data["line_items[0][price_data][unit_amount]"] == "50000"
+            return _Resp(200, {"id": "cs_test_123", "url": "https://checkout.stripe.test/cs_test_123"})
+        if method == "GET":
+            return _Resp(200, {"id": "cs_test_123", "amount_total": 50000, "currency": "lkr",
+                               "payment_intent": "pi_test", **state})
+        return _Resp(200, {})
+
+    monkeypatch.setattr(httpx, "request", fake_request)
+    r = client.post("/api/v1/passenger/topups", headers=auth(world["pax_token"]), json={"amount": 500})
+    assert r.status_code == 201, r.text
+    ref = r.json()["reference"]
+    assert r.json()["checkout_url"].startswith("https://")
+
+    # Returning before payment does not credit
+    r = client.post(f"/api/v1/passenger/topups/{ref}/confirm", headers=auth(world["pax_token"]))
+    assert r.json()["status"] == "pending" and r.json()["wallet"]["balance"] == 1000
+
+    state["payment_status"] = "paid"
+    state["status"] = "complete"
+    r = client.post(f"/api/v1/passenger/topups/{ref}/confirm", headers=auth(world["pax_token"]))
+    assert r.json()["status"] == "completed" and r.json()["wallet"]["balance"] == 1500
+    # Idempotent
+    r = client.post(f"/api/v1/passenger/topups/{ref}/confirm", headers=auth(world["pax_token"]))
+    assert r.json()["wallet"]["balance"] == 1500
+
+    # A replayed webhook for the same session must not double-credit
+    event = {"type": "checkout.session.completed", "data": {"object": {
+        "id": "cs_test_123", "metadata": {"topup_reference": ref}, "payment_status": "paid",
+        "amount_total": 50000, "currency": "lkr"}}}
+    payload = json.dumps(event).encode()
+    ts = int(time.time())
+    sig = hmac.new(b"whsec_unit_test", f"{ts}.".encode() + payload, hashlib.sha256).hexdigest()
+    r = client.post("/api/v1/payments/stripe/webhook", content=payload,
+                    headers={"Stripe-Signature": f"t={ts},v1={sig}", "content-type": "application/json"})
+    assert r.status_code == 200, r.text
+    assert client.get("/api/v1/passenger/wallet", headers=auth(world["pax_token"])).json()["balance"] == 1500
