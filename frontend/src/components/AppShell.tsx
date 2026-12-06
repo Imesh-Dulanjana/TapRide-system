@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import {
-  AlertOctagon, BarChart3, Bus, ClipboardList, Coins, FileText, Home, KeyRound, LogOut, Mail, Map, Menu,
+  AlertOctagon, BarChart3, HelpCircle, Bus, ClipboardList, Coins, FileText, Home, KeyRound, LogOut, Mail, Map, Menu,
   QrCode, Receipt, ScanLine, Settings, ShieldCheck, Ticket, UserCog, Users, Wallet, X,
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
@@ -84,7 +84,7 @@ export default function AppShell() {
       <header className="sticky top-0 z-40 border-b border-[#e4eaf3] bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4">
           {!mobileTabs && (
-            <button type="button" className="rounded-lg p-1.5 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
+            <button type="button" className="rounded-lg p-1.5 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu" title="Open menu">
               <Menu className="h-5 w-5" />
             </button>
           )}
@@ -94,7 +94,10 @@ export default function AppShell() {
           <span className="hidden rounded-full bg-[#eef3ff] px-2 py-0.5 text-[11px] font-bold text-[#2156e8] sm:inline">{ROLE_LABEL[user.role]}</span>
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden max-w-[220px] truncate text-sm font-semibold sm:block">{user.full_name}</span>
-            <button type="button" onClick={signOut} className="inline-flex items-center gap-1.5 rounded-lg border border-[#d9e1ee] px-2.5 py-1.5 text-xs font-bold hover:bg-[#f5f8fd]">
+            <NavLink to="/faq" title="Help and frequently asked questions" className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold text-[#2156e8] hover:bg-[#eef3ff]">
+              <HelpCircle className="h-4 w-4" /> Help
+            </NavLink>
+            <button type="button" onClick={signOut} title="Sign out of TapRide on this device" className="inline-flex items-center gap-1.5 rounded-lg border border-[#d9e1ee] px-2.5 py-1.5 text-xs font-bold hover:bg-[#f5f8fd]">
               <LogOut className="h-4 w-4" /> Sign out
             </button>
           </div>
@@ -109,7 +112,7 @@ export default function AppShell() {
           <div className="fixed inset-0 z-50 bg-black/40 lg:hidden" onClick={() => setOpen(false)}>
             <aside className="h-full w-64 bg-white" onClick={(e) => e.stopPropagation()}>
               <div className="flex justify-end p-2">
-                <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="p-1.5"><X className="h-5 w-5" /></button>
+                <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" title="Close menu" className="p-1.5"><X className="h-5 w-5" /></button>
               </div>
               <SideNav items={items} onNavigate={() => setOpen(false)} />
             </aside>
