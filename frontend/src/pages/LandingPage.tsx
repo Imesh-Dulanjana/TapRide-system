@@ -10,7 +10,7 @@ const features = [
   { icon: Wallet, title: 'Universal Stored-Value Wallet', text: 'One wallet across every registered private bus.' },
   { icon: QrCode, title: 'QR Entry & Exit Validation', text: 'Fast boarding and alighting with QR validation.' },
   { icon: RefreshCw, title: 'Maximum-Fare Hold & Reconciliation', text: 'Hold the maximum fare, then settle the actual fare.' },
-  { icon: Database, title: 'Offline-First Operation', text: 'Store transactions locally and synchronize later.' },
+  { icon: Database, title: 'Real-Time Confirmation', text: 'Every scan, top-up and ticket is confirmed by the server before it counts.' },
   { icon: BusFront, title: 'Fleet & Crew Management', text: 'Manage buses, drivers, conductors and assignments.' },
   { icon: BarChart3, title: 'Revenue & Settlement Reports', text: 'Track fares, transactions and settlements.' },
 ]
@@ -18,7 +18,7 @@ const features = [
 const steps = [
   { number: '01', icon: Wallet, title: 'Top Up', text: 'Add funds securely to your wallet.' },
   { number: '02', icon: ScanLine, title: 'Scan to Board', text: 'Scan Entry QR and place a maximum-fare hold.' },
-  { number: '03', icon: BusFront, title: 'Travel', text: 'Your journey remains valid during connectivity loss.' },
+  { number: '03', icon: BusFront, title: 'Travel', text: 'Your maximum fare stays on hold until you exit.' },
   { number: '04', icon: ReceiptText, title: 'Scan to Exit', text: 'Settle the actual fare and release the unused hold.' },
 ]
 
@@ -26,13 +26,13 @@ const fallbacks = [
   { title: 'Dynamic QR scan', detail: 'Normal operation', icon: QrCode },
   { title: 'Static / printed QR', detail: 'When display fails', icon: Smartphone },
   { title: 'Conductor-assisted scan', detail: 'Passenger needs help', icon: Users },
-  { title: 'Alternative validation', detail: 'When QR is unavailable', icon: ShieldCheck },
+  { title: 'NIC + pass key', detail: 'When QR is unavailable', icon: ShieldCheck },
   { title: 'Manual cash ticket', detail: 'System-wide fallback', icon: Banknote },
 ]
 
 const roles = [
   { number: '01', title: 'Passenger', text: 'Wallet, top-up, QR boarding, history', icon: Wallet },
-  { number: '02', title: 'Conductor', text: 'Assisted scans, cash tickets, sync', icon: QrCode },
+  { number: '02', title: 'Conductor', text: 'Bus QR display, assisted scans, cash tickets', icon: QrCode },
   { number: '03', title: 'Driver', text: 'Assigned bus and trip information', icon: CarFront },
   { number: '04', title: 'Bus Owner', text: 'Fleet, crew and revenue reports', icon: BusFront },
   { number: '05', title: 'Administrator', text: 'Routes, fares, users and oversight', icon: ShieldCheck },
@@ -40,10 +40,10 @@ const roles = [
 
 function WalletPreview({ onAction }: { onAction: (action: string) => void }) {
   return (
-    <div className="wallet-scene" aria-label="Interactive TapRide wallet preview">
+    <div className="wallet-scene" role="img" aria-label="Illustration of the TapRide wallet screen with sample figures">
       <div className="float-note note-top"><span className="note-dot green" /> <span><b>Maximum fare hold</b><small>Protected at boarding</small></span></div>
       <div className="wallet-card">
-        <div className="wallet-head"><div className="mini-brand"><img src="/logo.jpeg" alt="TapRide logo" className="brand-mark small" /><span>TapRide</span></div><span className="active-pill"><i /> Active</span></div>
+        <div className="wallet-head"><div className="mini-brand"><img src="/logo.jpeg" alt="TapRide logo" className="brand-mark small" /><span>TapRide</span></div><span className="active-pill"><i /> Sample</span></div>
         <p className="greeting">Good morning</p>
         <h3>Hello, Passenger</h3>
         <div className="balance-box"><span>AVAILABLE WALLET BALANCE</span><strong>Rs. 2,450.00</strong><div><span className="balance-status"><i /> Available balance</span><span className="balance-chip">LKR</span></div></div>
@@ -58,7 +58,7 @@ function WalletPreview({ onAction }: { onAction: (action: string) => void }) {
         <div className="activity-row"><span className="activity-icon topup"><Wallet /></span><span className="activity-label"><b>Wallet Top Up</b><small>Today, 8:15 AM</small></span><strong className="positive">+ Rs. 1,000</strong></div>
         <div className="activity-row"><span className="activity-icon released"><RefreshCw /></span><span className="activity-label"><b>Hold Released</b><small>Yesterday, 6:10 PM</small></span><strong className="positive">+ Rs. 148</strong></div>
       </div>
-      <div className="float-note note-bottom"><span className="sync-symbol"><RefreshCw /></span><span><b>Offline queue cleared</b><small><Check /> Journey completed · Rs. 52.00 settled</small></span></div>
+      <div className="float-note note-bottom"><span className="sync-symbol"><RefreshCw /></span><span><b>Fare settled</b><small><Check /> Journey completed · hold released</small></span></div>
     </div>
   )
 }
@@ -78,7 +78,7 @@ export const LandingPage = () => {
             <a href="#home" onClick={closeMenu}>Home</a>
             <a href="#features" onClick={closeMenu}>Features</a>
             <a href="#how-it-works" onClick={closeMenu}>How it works</a>
-            <a href="#offline" onClick={closeMenu}>Offline First</a>
+            <a href="#offline" onClick={closeMenu}>Fallbacks</a>
             <a href="#about" onClick={closeMenu}>About Us</a>
             <div className="mobile-nav-actions"><Link to="/login" onClick={closeMenu}>Login</Link><Link to="/register" className="nav-cta" onClick={closeMenu}>Get Started</Link></div>
           </nav>
@@ -93,9 +93,9 @@ export const LandingPage = () => {
           <div className="hero-inner">
             <div className="hero-copy"><div className="eyebrow hero-eyebrow"><span className="live-dot" /> ACADEMIC PROTOTYPE</div>
               <h1>One wallet.<br />Every bus.<br /><span>Zero cash hassle.</span></h1>
-              <p>TapRide replaces route-specific paper passes and cash ticketing with a universal stored-value wallet, QR validation and offline-first fare reconciliation for private bus networks.</p>
+              <p>TapRide replaces route-specific paper passes and cash ticketing with a universal stored-value wallet, QR validation and maximum-fare hold with actual-fare reconciliation for private bus networks.</p>
               <div className="hero-buttons"><Link className="button button-white" to="/register">Get Started <ArrowRight /></Link><a className="button button-outline" href="#how-it-works">See how it works <ArrowDownRight /></a></div>
-              <div className="hero-trust"><span><ShieldCheck /> Secure wallet</span><span><WifiOff /> Offline-ready</span><span><QrCode /> QR validation</span></div>
+              <div className="hero-trust"><span><ShieldCheck /> Secure wallet</span><span><Smartphone /> Installable app</span><span><QrCode /> QR validation</span></div>
             </div>
             <WalletPreview onAction={showNotice} />
           </div>
@@ -116,7 +116,7 @@ export const LandingPage = () => {
           <div className="receipt-card"><div className="receipt-heading"><span className="receipt-icon"><ReceiptText /></span><div><span>RECONCILIATION EXAMPLE</span><b>Your trip, settled fairly</b></div><span className="receipt-status"><Check /></span></div><div className="receipt-line"><span>Wallet before boarding</span><strong>Rs. 1,250.00</strong></div><div className="receipt-line muted"><span>Maximum fare hold</span><strong>− Rs. 300.00</strong></div><div className="receipt-line"><span>Actual fare</span><strong>Rs. 244.00</strong></div><div className="receipt-line positive-line"><span>Unused balance released</span><strong>+ Rs. 56.00</strong></div><div className="receipt-total"><span>Wallet after settlement</span><strong>Rs. 1,056.00</strong></div><div className="receipt-success"><Check /> Hold released — receipt sent</div></div>
         </div></section>
 
-        <section className="section offline-section" id="offline"><div className="offline-inner"><div className="offline-copy"><span className="eyebrow eyebrow-light">BUILT FOR RURAL ROADS</span><h2>Offline-first, with fallback continuity</h2><p>Weak signal should not stop a bus. TapRide queues transactions locally with unique IDs and synchronizes automatically when connectivity returns.</p><div className="offline-points"><span><WifiOff /> Works through weak signal</span><span><RefreshCw /> Syncs when connected</span></div></div><div className="fallback-list">{fallbacks.map(({ title, detail, icon: Icon }, i) => <div className="fallback-row" key={title}><span className="fallback-icon"><Icon /></span><span className="fallback-name"><b>{title}</b><small>{detail}</small></span><span className="fallback-number">0{i + 1}</span></div>)}</div></div></section>
+        <section className="section offline-section" id="offline"><div className="offline-inner"><div className="offline-copy"><span className="eyebrow eyebrow-light">BUILT FOR RURAL ROADS</span><h2>Online, with fallback options</h2><p>TapRide confirms every journey with the server in real time, so balances are always accurate. If a passenger can’t scan, the conductor can help; if there is no connection, the app says so clearly and the fare is paid in cash.</p><div className="offline-points"><span><WifiOff /> Clear offline warning</span><span><ShieldCheck /> No unconfirmed charges</span></div></div><div className="fallback-list">{fallbacks.map(({ title, detail, icon: Icon }, i) => <div className="fallback-row" key={title}><span className="fallback-icon"><Icon /></span><span className="fallback-name"><b>{title}</b><small>{detail}</small></span><span className="fallback-number">0{i + 1}</span></div>)}</div></div></section>
 
         <section className="section roles-section" id="roles"><div className="section-heading"><span className="eyebrow">ONE PLATFORM, EVERY ROLE</span><h2>Built for everyone on the road</h2><p>Purpose-built tools for every part of the bus journey.</p></div><div className="roles-grid">{roles.map(({ number, title, text, icon: Icon }) => <article className="role-card" key={title}><span className="role-number">{number}</span><span className="role-icon"><Icon /></span><h3>{title}</h3><p>{text}</p></article>)}</div></section>
 
@@ -128,12 +128,12 @@ export const LandingPage = () => {
             </div>
             <div className="about-description">
               <p>TapRide is an academic prototype for smarter, cashless public transport. It brings passengers and private bus operators together through a shared digital wallet, QR-based ticket validation and clear fare reconciliation.</p>
-              <p>Our mission is to make bus journeys simpler and more transparent with technology designed for real-world connectivity challenges, including offline-first transaction handling and reliable fallback options.</p>
+              <p>Our mission is to make bus journeys simpler and more transparent with technology designed for real-world connectivity challenges, including real-time fare confirmation and reliable fallback options.</p>
             </div>
           </div>
         </section>
 
-        <section className="cta-section"><div className="cta-glow" /><div className="cta-content"><span className="eyebrow eyebrow-light">READY TO RIDE SMARTER?</span><h2>Your next ride,<br className="mobile-break" /> made simpler.</h2><p>Digital wallet <span>·</span> QR validation <span>·</span> Offline-first <span>·</span> Fleet management</p><div className="cta-buttons"><Link className="button button-white" to="/register">Create Account <ArrowRight /></Link><Link className="button button-outline" to="/login">Sign In <ArrowDownRight /></Link></div></div></section>
+        <section className="cta-section"><div className="cta-glow" /><div className="cta-content"><span className="eyebrow eyebrow-light">READY TO RIDE SMARTER?</span><h2>Your next ride,<br className="mobile-break" /> made simpler.</h2><p>Digital wallet <span>·</span> QR validation <span>·</span> Fare transparency <span>·</span> Fleet management</p><div className="cta-buttons"><Link className="button button-white" to="/register">Create Account <ArrowRight /></Link><Link className="button button-outline" to="/login">Sign In <ArrowDownRight /></Link></div></div></section>
       </main>
 
       <footer className="site-footer"><div className="footer-inner"><div className="footer-brand"><a className="brand brand-footer" href="#home"><img src="/logo.jpeg" alt="TapRide logo" className="brand-mark" /><span>TapRide</span></a><p>Digital Wallet &amp; Bus Management System</p><small>Academic Prototype · Group 04 · OUSL · EER4189</small></div><div className="footer-links"><a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#about">About Us</a><Link to="/login">User Portals</Link></div><span className="footer-copyright">© 2026 TapRide System · EER4189 OUSL Group 04</span></div></footer>
