@@ -148,3 +148,44 @@ def test_email_status_without_brevo_and_on_failure(client, world, db, monkeypatc
         get_settings.cache_clear()
     db.expire_all()
     assert db.get(EmailNotification, note.id).status == "sent"
+
+
+def _one_trip(client, world):
+    from conftest import bus_qr
+
+    t = bus_qr(client, world["conductor_token"], world["stages"][0].id, "entry")
+    client.post("/api/v1/passenger/journeys/entry", headers=auth(world["pax_token"]), json={"qr_token": t})
+    t = bus_qr(client, world["conductor_token"], world["stages"][2].id, "exit")
+    client.post("/api/v1/passenger/journeys/exit", headers=auth(world["pax_token"]), json={"qr_token": t})
+
+
+def test_owner_reports_use_real_journeys(client, world):
+    _one_trip(client, world)
+    s = client.get("/api/v1/owner/dashboard/summary", headers=auth(world["owner_token"]))
+    assert s.status_code == 200, s.text
+    r = client.get("/api/v1/owner/reports/transactions", headers=auth(world["owner_token"]))
+    assert r.status_code == 200, r.text
+    csv = client.get("/api/v1/owner/reports/transactions?format=csv", headers=auth(world["owner_token"]))
+    assert csv.status_code == 200 and "text/csv" in csv.headers["content-type"]
+    assert "120" in csv.text
+    st = client.get("/api/v1/owner/reports/settlement?period=weekly", headers=auth(world["owner_token"]))
+    assert st.status_code == 200, st.text
+    assert "120" in st.text
+    assert client.get("/api/v1/owner/dashboard/revenue", headers=auth(world["owner_token"])).status_code == 200
+    assert client.get("/api/v1/owner/dashboard/active-buses", headers=auth(world["owner_token"])).status_code == 200
+
+
+def test_owner_cannot_see_other_owners_bus(client, world, db):
+    from models import Bus, BusOwner
+    from services import accounts
+
+    u = accounts.build_user(db, role="owner", full_name="Other", mobile="0711000009", nic="197199999999",
+                            email=None, password="Passw0rd-test", status="active")
+    o = BusOwner(user_id=u.id, business_name="Other", brn="PV-OTH", status="approved")
+    db.add(o)
+    db.flush()
+    other_bus = Bus(owner_id=o.id, plate_number="NB-0000", chassis_number="X", seat_capacity=30, status="active")
+    db.add(other_bus)
+    db.commit()
+    r = client.patch(f"/api/v1/owner/buses/{other_bus.id}", headers=auth(world["owner_token"]), json={"seat_capacity": 10})
+    assert r.status_code == 404
