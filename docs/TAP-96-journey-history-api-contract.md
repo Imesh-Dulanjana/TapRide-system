@@ -66,14 +66,17 @@ Response `200`:
       "has_receipt": true
     },
     {
-      "id": "txn_01J9Z3K5",
-      "kind": "offline",
-      "title": "Offline Transaction",
-      "subtitle": "Stored locally · Waiting for sync",
+      "id": "txn_41",
+      "kind": "fare-hold",
+      "title": "Maximum-Fare Hold",
+      "subtitle": "Maximum-fare hold placed at boarding",
       "occurred_at": "2026-08-28T20:35:00+05:30",
-      "amount": null,
+      "amount": 295,
       "direction": "debit",
-      "status": "PENDING SYNC"
+      "status": "ON HOLD",
+      "has_receipt": false,
+      "journey_id": 12,
+      "balance_after": 1000
     }
   ],
   "page": 1,
@@ -85,10 +88,11 @@ Response `200`:
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `kind` | enum | `top-up`, `journey-fare`, `hold-released`, `offline`, `refund` |
+| `kind` | enum | `top-up`, `journey-fare`, `fare-hold`, `hold-released`, `refund`, `adjustment` |
 | `direction` | enum | `credit`, `debit` |
-| `status` | enum | `COMPLETED`, `PENDING SYNC`, `REFUNDED` |
-| `amount` | integer or null | Integer LKR. `null` for pending offline items until synced. |
+| `status` | enum | Transactions: `COMPLETED`, `REFUNDED`, `ON HOLD` (hold still active). Journeys: `IN PROGRESS`, `COMPLETED`, `EXCEPTION` |
+| `amount` | integer | Integer LKR. |
+| `journey_id` | integer or null | Links fare, hold and release entries to `/passenger/journeys/{id}`. |
 | `has_receipt` | boolean | Whether a digital receipt exists for this transaction. |
 
 ### 3. GET /api/v1/passenger/journeys?page=1&page_size=5
@@ -118,8 +122,8 @@ Response `200`:
 }
 ```
 
-`status` uses the same enum as transactions. `has_receipt` marks journeys that
-will get digital receipts once that endpoint exists.
+`status` is `IN PROGRESS`, `COMPLETED` or `EXCEPTION`. `has_receipt` is true once
+the journey has a digital receipt (`GET /api/v1/passenger/journeys/{id}/receipt`).
 
 ## Pagination
 
@@ -131,20 +135,18 @@ will get digital receipts once that endpoint exists.
 
 ## Sprint 3 integration checklist
 
-- [ ] The displayed balance comes from the backend wallet ledger summary, not from
+- [x] The displayed balance comes from the backend wallet ledger summary, not from
       summing the transaction categories shown on the screen.
-- [ ] Refunds, released holds and ledger adjustments are applied by the backend
+- [x] Refunds, released holds and ledger adjustments are applied by the backend
       before the summary and transaction list are returned.
-- [ ] Pending offline transactions are returned with `status: "PENDING SYNC"` and
-      a `null` amount; they are excluded from `current_balance` until synced, and
-      the screen must reflect the post-sync values on refresh.
-- [ ] Digital receipts need a receipt endpoint. Until then the "View digital
-      receipt" controls stay disabled. Connect them once the endpoint ships.
+- [x] Offline transactions were removed by the updated specification: every
+      item is server-confirmed, so there is no `PENDING SYNC` status.
+- [x] "View digital receipt" links to the journey receipt page.
 - [ ] The header options/filter button stays disabled until the filtering
       requirements and endpoint exist.
-- [ ] Authenticated access is enforced by the backend (valid JWT, passenger owns
+- [x] Authenticated access is enforced by the backend (valid JWT, passenger owns
       the data). The client sends the bearer token only.
-- [ ] Wire `getWalletSummary`, `getTransactions` and `getJourneys` in
+- [x] Wire `getWalletSummary`, `getTransactions` and `getJourneys` in
       `frontend/src/features/journey-history/services/journeyHistoryService.ts`
       to these endpoints (single swap point; no other file changes needed).
 
@@ -153,16 +155,13 @@ will get digital receipts once that endpoint exists.
 - Empty transaction and journey histories (empty states, not blank screens).
 - Large histories and pagination: multiple pages, `has_more` transitions,
   duplicate-free appends, last page hides "Load More".
-- All transaction statuses (`COMPLETED`, `PENDING SYNC`, `REFUNDED`).
+- All transaction statuses (`COMPLETED`, `REFUNDED`, `ON HOLD`).
 - Refunds and released holds are reflected in the balance and the list.
 - Failed API requests: initial load error with retry, load-more failure with
   retry, slow responses showing loading skeletons.
-- Receipt availability: disabled controls today, connected once the receipt
-  endpoint exists.
+- Receipt links open the receipt for completed journeys.
 
-## Frontend demo modes (mock branch only)
+## Data source
 
-In demo mode (`VITE_USE_MOCK=true`, or unset during `npm run dev`) the screen
-supports query parameters for manual checks: `?mock=slow`, `?mock=error`,
-`?mock=empty`, `?mock=loadmorefail`. A production build without
-`VITE_USE_MOCK=true` always calls these real endpoints.
+The screen always calls the real backend. The mock data, `VITE_USE_MOCK` switch
+and `?mock=` demo modes were removed.
