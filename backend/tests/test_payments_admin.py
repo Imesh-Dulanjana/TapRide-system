@@ -90,3 +90,33 @@ def test_topup_credited_only_after_paid_confirmation(client, world, stripe_on, m
                     headers={"Stripe-Signature": f"t={ts},v1={sig}", "content-type": "application/json"})
     assert r.status_code == 200, r.text
     assert client.get("/api/v1/passenger/wallet", headers=auth(world["pax_token"])).json()["balance"] == 1500
+
+
+def test_webhook_credit_and_bad_signature(client, world, stripe_on, monkeypatch):
+    monkeypatch.setattr(httpx, "request", lambda *a, **k: _Resp(200, {"id": "cs_test_w", "url": "https://x"}))
+    ref = client.post("/api/v1/passenger/topups", headers=auth(world["pax_token"]), json={"amount": 300}).json()["reference"]
+    event = {"type": "checkout.session.completed", "data": {"object": {
+        "id": "cs_test_w", "metadata": {"topup_reference": ref}, "payment_status": "paid",
+        "amount_total": 30000, "currency": "lkr"}}}
+    payload = json.dumps(event).encode()
+    ts = int(time.time())
+    r = client.post("/api/v1/payments/stripe/webhook", content=payload,
+                    headers={"Stripe-Signature": f"t={ts},v1={'0' * 64}"})
+    assert r.status_code == 400
+    assert client.get("/api/v1/passenger/wallet", headers=auth(world["pax_token"])).json()["balance"] == 1000
+    sig = hmac.new(b"whsec_unit_test", f"{ts}.".encode() + payload, hashlib.sha256).hexdigest()
+    r = client.post("/api/v1/payments/stripe/webhook", content=payload, headers={"Stripe-Signature": f"t={ts},v1={sig}"})
+    assert r.status_code == 200
+    assert client.get("/api/v1/passenger/wallet", headers=auth(world["pax_token"])).json()["balance"] == 1300
+
+
+def test_amount_mismatch_never_credits(client, world, stripe_on, monkeypatch):
+    def fake(method, url, data=None, auth=None, timeout=None):
+        if method == "POST":
+            return _Resp(200, {"id": "cs_test_m", "url": "https://x"})
+        return _Resp(200, {"id": "cs_test_m", "payment_status": "paid", "amount_total": 100, "currency": "lkr"})
+
+    monkeypatch.setattr(httpx, "request", fake)
+    ref = client.post("/api/v1/passenger/topups", headers=auth(world["pax_token"]), json={"amount": 300}).json()["reference"]
+    r = client.post(f"/api/v1/passenger/topups/{ref}/confirm", headers=auth(world["pax_token"]))
+    assert r.json()["status"] == "failed" and r.json()["wallet"]["balance"] == 1000
