@@ -1,0 +1,30 @@
+# TapRide backend + PostgreSQL for local development (TAP-126)
+# Start:  docker compose up --build
+# Check:  http://localhost:8000/health
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: tapride
+      POSTGRES_PASSWORD: tapride
+      POSTGRES_DB: tapride
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tapride"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://tapride:tapride@db:5432/tapride
+    ports: ["8000:8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata: {}
