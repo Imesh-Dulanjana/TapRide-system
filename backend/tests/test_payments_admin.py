@@ -224,3 +224,15 @@ def test_admin_route_stage_management(client, world):
     assert r.status_code == 200, r.text
     routes = client.get("/api/v1/routes").json()
     assert any(x["route_code"] == "T-2" for x in (routes["items"] if isinstance(routes, dict) else routes))
+
+
+def test_crew_creation_returns_temporary_password_and_forces_change(client, world):
+    r = client.post("/api/v1/owner/crew", headers=auth(world["owner_token"]), json={
+        "full_name": "New Conductor", "mobile": "0722000099", "nic": "199099999999", "role": "conductor"})
+    assert r.status_code == 201, r.text
+    temp = r.json()["temporary_password"]
+    login_r = client.post("/api/v1/auth/login", json={"identifier": "0722000099", "password": temp})
+    assert login_r.status_code == 200
+    token = login_r.json()["access_token"]
+    assert login_r.json().get("must_change_password") or login_r.json()["user"]["must_change_password"]
+    assert client.get("/api/v1/conductor/dashboard", headers=auth(token)).status_code == 403
