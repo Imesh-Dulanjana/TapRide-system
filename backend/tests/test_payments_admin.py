@@ -189,3 +189,38 @@ def test_owner_cannot_see_other_owners_bus(client, world, db):
     db.commit()
     r = client.patch(f"/api/v1/owner/buses/{other_bus.id}", headers=auth(world["owner_token"]), json={"seat_capacity": 10})
     assert r.status_code == 404
+
+
+def test_admin_oversight_settings_and_audit(client, world):
+    _one_trip(client, world)
+    o = client.get("/api/v1/admin/oversight", headers=auth(world["admin_token"]))
+    assert o.status_code == 200, o.text
+    s = client.get("/api/v1/admin/settings", headers=auth(world["admin_token"])).json()
+    s["operational"]["openJourneyTimeoutHours"] = 4
+    r = client.put("/api/v1/admin/settings", headers=auth(world["admin_token"]), json=s)
+    assert r.status_code == 200, r.text
+    bad = json.loads(json.dumps(s))
+    bad["general"]["currency"] = "USD"
+    assert client.put("/api/v1/admin/settings", headers=auth(world["admin_token"]), json=bad).status_code == 422
+    logs = client.get("/api/v1/admin/audit-logs", headers=auth(world["admin_token"]))
+    assert logs.status_code == 200
+    assert "settings" in logs.text
+    tx = client.get("/api/v1/admin/transactions", headers=auth(world["admin_token"]))
+    assert tx.status_code == 200
+
+
+def test_admin_route_stage_management(client, world):
+    h = auth(world["admin_token"])
+    r = client.post("/api/v1/admin/routes", headers=h, json={"route_code": "T-2", "name": "Echo - Fox"})
+    assert r.status_code == 201, r.text
+    rid = r.json()["id"]
+    client.post(f"/api/v1/admin/routes/{rid}/stages", headers=h, json={"name": "Echo"})
+    b = client.post(f"/api/v1/admin/routes/{rid}/stages", headers=h, json={"name": "Fox"}).json()
+    stages = {s["name"]: s["id"] for s in b["stages"]}
+    sa, sb = stages["Echo"], stages["Fox"]
+    r = client.put(f"/api/v1/admin/routes/{rid}/fares", headers=h, json={"entry_stage_id": sa, "exit_stage_id": sb, "fare": 90})
+    assert r.status_code == 200, r.text
+    r = client.patch(f"/api/v1/admin/routes/{rid}", headers=h, json={"max_fare_override": 150})
+    assert r.status_code == 200, r.text
+    routes = client.get("/api/v1/routes").json()
+    assert any(x["route_code"] == "T-2" for x in (routes["items"] if isinstance(routes, dict) else routes))
