@@ -120,3 +120,31 @@ def test_amount_mismatch_never_credits(client, world, stripe_on, monkeypatch):
     ref = client.post("/api/v1/passenger/topups", headers=auth(world["pax_token"]), json={"amount": 300}).json()["reference"]
     r = client.post(f"/api/v1/passenger/topups/{ref}/confirm", headers=auth(world["pax_token"]))
     assert r.json()["status"] == "failed" and r.json()["wallet"]["balance"] == 1000
+
+
+def test_email_status_without_brevo_and_on_failure(client, world, db, monkeypatch):
+    from sqlalchemy import select
+
+    from config import get_settings
+    from models import EmailNotification, User
+    from services import notifications
+
+    user = db.scalar(select(User).where(User.email == "nimal@example.com"))
+    note = notifications.queue_email(db, user, "test", "Hello", "<p>x</p>")
+    db.commit()
+    assert notifications.deliver(note.id) == "not_configured"
+
+    monkeypatch.setenv("BREVO_API_KEY", "xkeysib-test")
+    monkeypatch.setenv("EMAIL_SENDER_ADDRESS", "sender@example.com")
+    get_settings.cache_clear()
+    try:
+        monkeypatch.setattr(httpx, "post", lambda *a, **k: _Resp(401, {"message": "unauthorized"}))
+        assert notifications.deliver(note.id) == "failed"
+        monkeypatch.setattr(httpx, "post", lambda *a, **k: _Resp(201, {"messageId": "m1"}))
+        assert notifications.deliver(note.id) == "sent"
+    finally:
+        monkeypatch.delenv("BREVO_API_KEY")
+        monkeypatch.delenv("EMAIL_SENDER_ADDRESS")
+        get_settings.cache_clear()
+    db.expire_all()
+    assert db.get(EmailNotification, note.id).status == "sent"
