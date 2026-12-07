@@ -27,6 +27,8 @@
   border-radius: 9999px;
   animation: scanLaserSweep 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
+/* Element resets live in the base layer so Tailwind utility classes can override them. */
+@layer base {
 :root {font-family:'DM Sans',sans-serif;color:#13213b;background:#fff;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-optical-sizing:auto;font-weight:400;scroll-behavior:smooth;--blue:#2156e8;--blue-dark:#1239b8;--ink:#14213d;--muted:#6e7a91;--line:#e4eaf3;--pale:#f5f8fd}
 * {box-sizing:border-box}
 html {scroll-behavior:smooth;scroll-padding-top:84px}
@@ -35,6 +37,7 @@ button,a {-webkit-tap-highlight-color:transparent}
 button {font:inherit}
 a {color:inherit;text-decoration:none}
 button:focus-visible,a:focus-visible {outline:3px solid #7da5ff;outline-offset:3px}
+}
 .tapride-page svg {width:18px;height:18px;stroke-width:1.8}
 .tapride-page {overflow:hidden;background:#fff}
 .site-header {height:72px;position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);border-bottom:1px solid rgba(223,230,242,.8)}

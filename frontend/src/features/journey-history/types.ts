@@ -1,11 +1,12 @@
 export type TransactionKind =
   | 'top-up'
   | 'journey-fare'
+  | 'fare-hold'
   | 'hold-released'
-  | 'offline'
-  | 'refund';
+  | 'refund'
+  | 'adjustment';
 
-export type TransactionStatus = 'COMPLETED' | 'PENDING SYNC' | 'REFUNDED';
+export type TransactionStatus = 'COMPLETED' | 'REFUNDED' | 'ON HOLD' | 'IN PROGRESS' | 'EXCEPTION';
 
 export type MoneyDirection = 'credit' | 'debit';
 
@@ -19,6 +20,7 @@ export interface Transaction {
   direction: MoneyDirection;
   status: TransactionStatus;
   hasReceipt?: boolean;
+  journeyId: number | null;
 }
 
 export interface Journey {
@@ -27,13 +29,16 @@ export interface Journey {
   from: string;
   to: string;
   dateTime: string;
-  fare: number;
+  fare: number | null;
   status: TransactionStatus;
   hasReceipt: boolean;
+  journeyId: number;
 }
 
 export interface WalletSummary {
   currentBalance: number;
+  heldBalance: number;
+  availableBalance: number;
   totalTopUps: number;
   totalJourneyFares: number;
   updatedAt: string;

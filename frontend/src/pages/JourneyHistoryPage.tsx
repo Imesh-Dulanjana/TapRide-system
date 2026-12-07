@@ -1,8 +1,6 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, SlidersHorizontal } from 'lucide-react';
+import { useCallback, useState } from 'react';
+import { Button, Input, PageHeader } from '../components/ui';
 import BalanceCard from '../components/journey-history/BalanceCard';
-import DemoDataBadge from '../components/journey-history/DemoDataBadge';
 import HistoryTabs from '../components/journey-history/HistoryTabs';
 import JourneyCard from '../components/journey-history/JourneyCard';
 import LoadMoreButton from '../components/journey-history/LoadMoreButton';
@@ -14,13 +12,10 @@ import {
   ListSkeleton,
   LoadMoreError,
 } from '../components/journey-history/HistoryStates';
+import { todayLocal } from '../lib/format';
 import { useHistoryList } from '../features/journey-history/hooks/useHistoryList';
 import { useWalletSummary } from '../features/journey-history/hooks/useWalletSummary';
-import {
-  IS_DEMO_MODE,
-  getJourneys,
-  getTransactions,
-} from '../features/journey-history/services/journeyHistoryService';
+import { getJourneys, getTransactions, type DateRange } from '../features/journey-history/services/journeyHistoryService';
 import type { HistoryTab } from '../features/journey-history/types';
 
 const LIST_TITLE: Record<HistoryTab, string> = {
@@ -29,62 +24,19 @@ const LIST_TITLE: Record<HistoryTab, string> = {
 };
 
 export default function JourneyHistoryPage() {
-  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<HistoryTab>('transactions');
   const wallet = useWalletSummary();
-  const transactions = useHistoryList(getTransactions);
+  const [range, setRange] = useState<DateRange>({ from: '', to: '' });
+  const fetchTransactions = useCallback((page: number) => getTransactions(page, range), [range]);
+  const transactions = useHistoryList(fetchTransactions);
+  const filtered = Boolean(range.from || range.to);
   const journeys = useHistoryList(getJourneys);
   const isTransactionsTab = activeTab === 'transactions';
 
-  const handleBack = () => {
-    const historyState = window.history.state as { idx?: number } | null;
-    if (historyState && typeof historyState.idx === 'number' && historyState.idx > 0) {
-      navigate(-1);
-      return;
-    }
-    navigate('/');
-  };
-
   return (
-    <div className="min-h-screen bg-white text-[#0F1B2D] md:bg-[#F5F7FB]">
-      <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/95 backdrop-blur">
-        <div className="mx-auto grid h-[70px] max-w-[1100px] grid-cols-[40px_1fr_40px] items-center gap-3 px-4 sm:px-6 md:h-[76px]">
-          <button
-            type="button"
-            onClick={handleBack}
-            aria-label="Go back"
-            className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200/80 bg-[#F4F6FB] text-slate-600 transition-colors hover:bg-[#E9EEF8] hover:text-slate-900"
-          >
-            <ArrowLeft className="h-[18px] w-[18px]" />
-          </button>
-
-          <div className="min-w-0 text-center">
-            <h1 className="font-['Manrope',sans-serif] text-[17px] font-extrabold tracking-tight md:text-[19px]">
-              History
-            </h1>
-            <p className="mt-0.5 truncate text-[10px] font-medium text-slate-400">
-              TapRide · Transactions &amp; journeys
-            </p>
-          </div>
-
-          <button
-            type="button"
-            aria-disabled="true"
-            aria-label="History options (not available yet)"
-            title="History options (not available yet)"
-            className="grid h-10 w-10 cursor-not-allowed place-items-center justify-self-end rounded-xl border border-slate-200/70 bg-[#F4F6FB] text-slate-400"
-          >
-            <SlidersHorizontal className="h-[18px] w-[18px]" />
-          </button>
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-[1100px] px-4 pb-14 pt-3 sm:px-6 md:pt-6">
-        {IS_DEMO_MODE && (
-          <div className="mb-2 flex justify-end">
-            <DemoDataBadge />
-          </div>
-        )}
+    <div className="text-[#0F1B2D]">
+      <PageHeader title="History" subtitle="Wallet transactions and journeys" />
+      <div className="w-full max-w-[1100px]">
 
         {wallet.status === 'loading' && (
           <BalanceCardSkeleton label="Loading wallet balance…" />
@@ -126,6 +78,22 @@ export default function JourneyHistoryPage() {
 
           {isTransactionsTab ? (
             <>
+              {/* FR-6: date filter for the transaction history */}
+              <div className="mb-3 flex flex-wrap items-end gap-2">
+                <label className="text-xs font-bold text-[#3c4860]">
+                  From
+                  <Input type="date" value={range.from} max={range.to || todayLocal()}
+                    onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} className="mt-1 w-40" />
+                </label>
+                <label className="text-xs font-bold text-[#3c4860]">
+                  To
+                  <Input type="date" value={range.to} min={range.from || undefined} max={todayLocal()}
+                    onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} className="mt-1 w-40" />
+                </label>
+                {filtered && (
+                  <Button variant="ghost" size="sm" onClick={() => setRange({ from: '', to: '' })}>Clear dates</Button>
+                )}
+              </div>
               {transactions.status === 'loading' && (
                 <ListSkeleton label="Loading transactions…" />
               )}
@@ -138,8 +106,8 @@ export default function JourneyHistoryPage() {
               )}
               {transactions.status === 'success' && transactions.items.length === 0 && (
                 <EmptyState
-                  title="No transactions yet"
-                  description="Your top-ups, fares, refunds and holds will appear here."
+                  title={filtered ? 'No transactions in these dates' : 'No transactions yet'}
+                  description={filtered ? 'Try a wider date range.' : 'Your top-ups, fares, refunds and holds will appear here.'}
                 />
               )}
               {transactions.status === 'success' && transactions.items.length > 0 && (
@@ -208,7 +176,7 @@ export default function JourneyHistoryPage() {
             </>
           )}
         </section>
-      </main>
+      </div>
     </div>
   );
 }

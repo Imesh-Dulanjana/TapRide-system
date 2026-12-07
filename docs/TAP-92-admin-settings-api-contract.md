@@ -2,8 +2,11 @@
 
 Sprint 3 REST contract for the System Oversight & Audit page (Admin Portal).
 The frontend service layer (`frontend/src/features/admin-settings/services/adminSettingsService.ts`)
-already implements this contract behind a single swap point: setting
-`VITE_USE_MOCK=false` switches it from the mock to these endpoints with no UI changes.
+calls these endpoints directly. **Status: implemented** in `backend/routers/admin.py`
+(`/api/v1/admin/settings`, `/api/v1/admin/audit-logs`). The mock layer was removed.
+Settings that the prototype stores but does not enforce are labelled
+"Stored preference only" on the page. Currency is LKR only and the payment gateway
+is Stripe only.
 
 ## Conventions
 

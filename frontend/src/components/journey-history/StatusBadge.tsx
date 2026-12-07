@@ -2,8 +2,10 @@ import type { TransactionStatus } from '../../features/journey-history/types';
 
 const statusClasses: Record<TransactionStatus, string> = {
   COMPLETED: 'bg-[#E7F8EF] text-[#159568]',
-  'PENDING SYNC': 'bg-[#FFF2E3] text-[#C77A1B]',
   REFUNDED: 'bg-[#EAF0FF] text-[#275CE0]',
+  'ON HOLD': 'bg-[#FFF2E3] text-[#C77A1B]',
+  'IN PROGRESS': 'bg-[#EAF0FF] text-[#275CE0]',
+  EXCEPTION: 'bg-[#FDE4E4] text-[#B42323]',
 };
 
 interface StatusBadgeProps {

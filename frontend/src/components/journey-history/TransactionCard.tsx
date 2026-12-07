@@ -1,4 +1,5 @@
-import { ArrowUpRight, Bus, Plus, RefreshCw, RotateCcw } from 'lucide-react';
+import { ArrowUpRight, Bus, Lock, Plus, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
 import type { Transaction, TransactionKind } from '../../features/journey-history/types';
 import { formatSignedAmount } from '../../features/journey-history/format';
@@ -7,8 +8,9 @@ import StatusBadge from './StatusBadge';
 const kindStyles: Record<TransactionKind, { icon: LucideIcon; tileClassName: string }> = {
   'top-up': { icon: Plus, tileClassName: 'bg-[#E7F8EF] text-[#1A9B68]' },
   'journey-fare': { icon: Bus, tileClassName: 'bg-[#EAF0FF] text-[#275CE0]' },
+  'fare-hold': { icon: Lock, tileClassName: 'bg-[#FFF2E3] text-[#C77A1B]' },
   'hold-released': { icon: RotateCcw, tileClassName: 'bg-[#F1EDFF] text-[#7A5AF8]' },
-  offline: { icon: RefreshCw, tileClassName: 'bg-[#F1EDFF] text-[#7A5AF8]' },
+  adjustment: { icon: SlidersHorizontal, tileClassName: 'bg-[#EEF1F6] text-[#55627A]' },
   refund: { icon: ArrowUpRight, tileClassName: 'bg-[#FFF2E3] text-[#E58A2B]' },
 };
 
@@ -42,26 +44,17 @@ export default function TransactionCard({ transaction }: TransactionCardProps) {
                 <p className="text-[9px] font-medium text-slate-400 md:text-[10px]">
                   {transaction.dateTime}
                 </p>
-                {transaction.hasReceipt && (
-                  // TODO(Sprint 3): wire this to the receipt endpoint once it exists.
-                  <button
-                    type="button"
-                    aria-disabled="true"
-                    title="Digital receipts will be available soon"
-                    className="cursor-not-allowed text-slate-400"
-                  >
-                    <span className="text-[10px] font-semibold md:text-[11px]">
-                      View digital receipt
-                    </span>
-                    <span className="sr-only">Digital receipts will be available soon</span>
-                  </button>
+                {transaction.hasReceipt && transaction.journeyId !== null && (
+                  <Link to={`/passenger/journeys/${transaction.journeyId}`} className="text-[10px] font-semibold text-[#275CE0] hover:underline md:text-[11px]">
+                    View digital receipt
+                  </Link>
                 )}
               </div>
             </div>
 
             <div className="flex shrink-0 flex-col items-end gap-1.5 pt-0.5">
               {transaction.amount === null ? (
-                <span className="text-[11px] font-bold text-[#7A5AF8] md:text-[12px]">Pending</span>
+                <span className="text-[11px] font-bold text-slate-400 md:text-[12px]">—</span>
               ) : (
                 <span
                   className={`text-[11px] font-bold md:text-[12px] ${

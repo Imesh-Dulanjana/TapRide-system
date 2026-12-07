@@ -22,7 +22,10 @@ export default function BalanceCard({ summary }: BalanceCardProps) {
           <p className="mt-2 font-['Manrope',sans-serif] text-[32px] font-extrabold leading-none tracking-tight md:text-[40px]">
             {formatCurrency(summary.currentBalance)}
           </p>
-          <p className="mt-2.5 text-[10px] font-medium text-blue-200">Updated just now</p>
+          <p className="mt-2.5 text-[10px] font-medium text-blue-200">
+            Available {formatCurrency(summary.availableBalance)}
+            {summary.heldBalance > 0 && ` · Rs. ${summary.heldBalance.toLocaleString('en-LK')} on hold for an open journey`}
+          </p>
         </div>
 
         <dl className="mt-4 grid grid-cols-2 gap-2.5 md:mt-0 md:w-[380px] md:gap-3">

@@ -1,5 +1,4 @@
-// Data shapes shared by the mock layer, the service and every UI component.
-// The real FastAPI endpoints (Sprint 3) only need to return JSON matching these.
+// Data shapes shared by the service and every UI component (TAP-92 contract).
 
 export type SettingsCategory =
   | 'general'
@@ -24,6 +23,8 @@ export interface OperationalPreferences {
   realTimeMonitoring: boolean; // design: ON
   automaticSettlement: boolean; // design: ON
   requireRouteApproval: boolean; // design: OFF
+  /** Hours after which an open journey becomes an exception for admin review (enforced). */
+  openJourneyTimeoutHours: number;
 }
 
 // --- The six category panels below are inferred, not in the Figma ---
@@ -36,13 +37,15 @@ export interface NotificationSettings {
   settlementNotifications: boolean;
   securityAlerts: boolean;
   digestFrequency: string; // select, must be one of DIGEST_FREQUENCIES
+  /** Low-balance email threshold in LKR (enforced). */
+  lowBalanceThreshold: number;
 }
 
+// Two-factor, network restriction and session-timeout toggles were removed: the SRS
+// does not define them and the prototype could not enforce them. Session length is
+// fixed by the JWT expiry (24 h passengers, 8 h staff).
 export interface SecuritySettings {
-  twoFactorRequired: boolean;
-  sessionTimeoutMinutes: number;
   passwordExpiryDays: number;
-  restrictLoginToAdminNetwork: boolean;
 }
 
 export interface UserManagementSettings {

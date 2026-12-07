@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { BarChart3, Bell, Bus, Clock, Users, Wrench, type LucideIcon } from 'lucide-react';
+import { BarChart3, Bus, Coins, Users, type LucideIcon } from 'lucide-react';
 
 interface QuickAction {
   /** Route segment under /owner, e.g. "fleet" -> /owner/fleet. */
@@ -12,13 +12,11 @@ const ACTIONS: QuickAction[] = [
   { module: 'fleet', label: 'Fleet', icon: Bus },
   { module: 'crew', label: 'Crew', icon: Users },
   { module: 'reports', label: 'Reports', icon: BarChart3 },
-  { module: 'maintenance', label: 'Maintenance', icon: Wrench },
-  { module: 'schedules', label: 'Schedules', icon: Clock },
-  { module: 'alerts', label: 'Alerts', icon: Bell },
+  { module: 'settlements', label: 'Settlements', icon: Coins },
 ];
 
-// Each action routes to a Sprint 3 placeholder page; the labels match the
-// modules in the TAP-84 Figma design.
+// Maintenance, Schedules and Alerts from the TAP-84 design are not SRS features
+// and were removed rather than left as placeholders.
 export default function QuickActions() {
   const navigate = useNavigate();
 
@@ -27,7 +25,7 @@ export default function QuickActions() {
       <h3 id="quick-actions-heading" className="font-['Manrope',sans-serif] text-sm font-extrabold text-[#14213d]">
         Quick Actions
       </h3>
-      <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-6">
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {ACTIONS.map(({ module, label, icon: Icon }) => (
           <button
             key={module}

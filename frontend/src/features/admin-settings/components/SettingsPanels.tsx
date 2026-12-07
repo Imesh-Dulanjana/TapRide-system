@@ -153,24 +153,28 @@ export function GeneralSettingsPanel({
           <ToggleSwitch
             id="toggle-monitoring"
             label="Enable real-time monitoring"
-            description="Allow administrators to view live fleet and transaction activity."
+            description="Allow administrators to view live fleet and transaction activity. (Stored preference only — not enforced by this prototype.)"
             checked={operational.realTimeMonitoring}
             onChange={(checked) => onUpdateOperational({ realTimeMonitoring: checked })}
           />
           <ToggleSwitch
             id="toggle-settlement"
             label="Automatic settlement processing"
-            description="Automatically process eligible operator settlements each day."
+            description="Automatically process eligible operator settlements each day. (Stored preference only — not enforced by this prototype.)"
             checked={operational.automaticSettlement}
             onChange={(checked) => onUpdateOperational({ automaticSettlement: checked })}
           />
           <ToggleSwitch
             id="toggle-route-approval"
             label="Require approval for route changes"
-            description="Route and fare changes require administrator approval before publishing."
+            description="Route and fare changes require administrator approval before publishing. (Stored preference only — not enforced by this prototype.)"
             checked={operational.requireRouteApproval}
             onChange={(checked) => onUpdateOperational({ requireRouteApproval: checked })}
           />
+        </div>
+        <div className="mt-4 max-w-xs">
+          <NumberField id="op-timeout" label="Open journey time limit" suffix="hours" min={1} value={operational.openJourneyTimeoutHours} onChange={(value) => onUpdateOperational({ openJourneyTimeoutHours: value })} />
+          <p className="mt-1 text-[11px] text-[#6e7a91]">Journeys still open after this become exceptions for review; the hold stays until an administrator decides.</p>
         </div>
       </PanelSection>
 
@@ -214,15 +218,19 @@ export function NotificationsPanel({ values, dirty, saving, onChange, onSave }: 
     >
       <PanelSection title="Alert Channels">
         <div className="divide-y divide-[#f0f3f8]">
-          <ToggleSwitch id="notif-email" label="Email alerts" description="Send system alerts to administrator email addresses." checked={values.emailAlerts} onChange={(checked) => onChange({ emailAlerts: checked })} />
-          <ToggleSwitch id="notif-sms" label="SMS alerts" description="Send critical alerts by SMS to on-call administrators." checked={values.smsAlerts} onChange={(checked) => onChange({ smsAlerts: checked })} />
-          <ToggleSwitch id="notif-settlement" label="Settlement notifications" description="Notify finance administrators when settlements are processed." checked={values.settlementNotifications} onChange={(checked) => onChange({ settlementNotifications: checked })} />
-          <ToggleSwitch id="notif-security" label="Security alerts" description="Alert administrators about sign-ins and security events." checked={values.securityAlerts} onChange={(checked) => onChange({ securityAlerts: checked })} />
+          <ToggleSwitch id="notif-email" label="Email alerts" description="Send receipts, top-up confirmations and low-balance emails through Brevo." checked={values.emailAlerts} onChange={(checked) => onChange({ emailAlerts: checked })} />
+          <ToggleSwitch id="notif-sms" label="SMS alerts" description="Send critical alerts by SMS. (Stored preference only — not enforced by this prototype.) No SMS gateway is configured." checked={values.smsAlerts} onChange={(checked) => onChange({ smsAlerts: checked })} />
+          <ToggleSwitch id="notif-settlement" label="Settlement notifications" description="Notify operators when settlements are processed. (Stored preference only — not enforced by this prototype.)" checked={values.settlementNotifications} onChange={(checked) => onChange({ settlementNotifications: checked })} />
+          <ToggleSwitch id="notif-security" label="Security alerts" description="Email users when their password is changed or reset." checked={values.securityAlerts} onChange={(checked) => onChange({ securityAlerts: checked })} />
         </div>
       </PanelSection>
       <PanelSection title="Summary Reports">
         <div className="max-w-sm">
           <SelectField id="notif-digest" label="Digest Frequency" value={values.digestFrequency} options={DIGEST_FREQUENCIES} onChange={(value) => onChange({ digestFrequency: value })} />
+          <p className="mt-1 text-[11px] text-[#6e7a91]">Stored preference only — no digest is sent by this prototype.</p>
+        </div>
+        <div className="mt-4 max-w-xs">
+          <NumberField id="notif-low" label="Low-balance alert below" suffix="LKR" value={values.lowBalanceThreshold} onChange={(value) => onChange({ lowBalanceThreshold: value })} />
         </div>
       </PanelSection>
     </PanelShell>
@@ -239,17 +247,12 @@ export function SecurityPanel({ values, dirty, saving, onChange, onSave }: Panel
       saving={saving}
       onSave={onSave}
     >
-      <PanelSection title="Access Controls">
-        <div className="divide-y divide-[#f0f3f8]">
-          <ToggleSwitch id="sec-2fa" label="Require two-factor authentication" description="Force a second verification step for every administrator sign-in." checked={values.twoFactorRequired} onChange={(checked) => onChange({ twoFactorRequired: checked })} />
-          <ToggleSwitch id="sec-network" label="Restrict logins to admin network" description="Only allow sign-ins from the registered office network." checked={values.restrictLoginToAdminNetwork} onChange={(checked) => onChange({ restrictLoginToAdminNetwork: checked })} />
-        </div>
-      </PanelSection>
       <PanelSection title="Session Policy">
+        <p className="mb-3 text-[12px] text-[#4f5b71]">Sign-in sessions expire after 24 hours for passengers and 8 hours for staff. Changing or resetting a password signs the user out everywhere.</p>
         <div className="grid gap-4 sm:grid-cols-2">
-          <NumberField id="sec-timeout" label="Session Timeout" suffix="min" value={values.sessionTimeoutMinutes} onChange={(value) => onChange({ sessionTimeoutMinutes: value })} />
           <NumberField id="sec-expiry" label="Password Expiry" suffix="days" value={values.passwordExpiryDays} onChange={(value) => onChange({ passwordExpiryDays: value })} />
         </div>
+        <p className="mt-1 text-[11px] text-[#6e7a91]">Password expiry is a stored preference only — not enforced by this prototype.</p>
       </PanelSection>
     </PanelShell>
   );
@@ -268,13 +271,14 @@ export function UserManagementPanel({ values, dirty, saving, onChange, onSave }:
       <PanelSection title="Account Defaults">
         <div className="max-w-sm">
           <SelectField id="um-role" label="Default New-User Role" value={values.defaultNewUserRole} options={DEFAULT_ROLES} onChange={(value) => onChange({ defaultNewUserRole: value })} />
+          <p className="mt-1 text-[11px] text-[#6e7a91]">Stored preference only — TapRide roles are fixed (passenger, conductor, driver, owner, admin).</p>
         </div>
       </PanelSection>
       <PanelSection title="Access Rules">
         <div className="divide-y divide-[#f0f3f8]">
-          <ToggleSwitch id="um-verify" label="Require email verification" description="New users must verify their email address before first sign-in." checked={values.requireEmailVerification} onChange={(checked) => onChange({ requireEmailVerification: checked })} />
-          <ToggleSwitch id="um-approve" label="Auto-approve bus owners" description="Register bus owner accounts without manual administrator review." checked={values.autoApproveBusOwners} onChange={(checked) => onChange({ autoApproveBusOwners: checked })} />
-          <ToggleSwitch id="um-concurrent" label="Allow concurrent sessions" description="Let a user stay signed in on more than one device at a time." checked={values.allowConcurrentSessions} onChange={(checked) => onChange({ allowConcurrentSessions: checked })} />
+          <ToggleSwitch id="um-verify" label="Require email verification" description="New users must verify their email address before first sign-in. (Stored preference only — not enforced by this prototype.) Mobile numbers are always verified by OTP." checked={values.requireEmailVerification} onChange={(checked) => onChange({ requireEmailVerification: checked })} />
+          <ToggleSwitch id="um-approve" label="Auto-approve bus owners" description="Approve bus owner accounts automatically after OTP verification. Buses still need approval." checked={values.autoApproveBusOwners} onChange={(checked) => onChange({ autoApproveBusOwners: checked })} />
+          <ToggleSwitch id="um-concurrent" label="Allow concurrent sessions" description="Let a user stay signed in on more than one device at a time. (Stored preference only — not enforced by this prototype.)" checked={values.allowConcurrentSessions} onChange={(checked) => onChange({ allowConcurrentSessions: checked })} />
         </div>
       </PanelSection>
     </PanelShell>
@@ -297,10 +301,11 @@ export function PaymentPanel({ values, dirty, saving, onChange, onSave }: PanelP
           <SelectField id="pay-gateway" label="Primary Gateway" value={values.primaryGateway} options={GATEWAYS} onChange={(value) => onChange({ primaryGateway: value })} />
           <SelectField id="pay-schedule" label="Settlement Schedule" value={values.settlementSchedule} options={SETTLEMENT_SCHEDULES} onChange={(value) => onChange({ settlementSchedule: value })} />
         </div>
+        <p className="mt-2 text-[11px] text-[#6e7a91]">Settlement schedule and minimum amount are stored preferences; payouts are recorded manually on the Payouts page.</p>
       </PanelSection>
       <PanelSection title="Payment Rules">
         <div className="divide-y divide-[#f0f3f8]">
-          <ToggleSwitch id="pay-cards" label="Enable card payments" description="Allow passengers to pay fares by debit or credit card." checked={values.enableCardPayments} onChange={(checked) => onChange({ enableCardPayments: checked })} />
+          <ToggleSwitch id="pay-cards" label="Enable card payments" description="Allow passengers to top up their wallet by card through Stripe (test mode). When off, top-ups are refused." checked={values.enableCardPayments} onChange={(checked) => onChange({ enableCardPayments: checked })} />
         </div>
         <div className="mt-4 max-w-xs">
           <NumberField id="pay-min" label="Minimum Settlement Amount" suffix="LKR" value={values.minimumSettlementAmount} onChange={(value) => onChange({ minimumSettlementAmount: value })} />
@@ -322,8 +327,8 @@ export function RoutePanel({ values, dirty, saving, onChange, onSave }: PanelPro
     >
       <PanelSection title="Route Operations">
         <div className="divide-y divide-[#f0f3f8]">
-          <ToggleSwitch id="route-create" label="Allow route creation" description="Let authorised operators propose new bus routes." checked={values.allowRouteCreation} onChange={(checked) => onChange({ allowRouteCreation: checked })} />
-          <ToggleSwitch id="route-publish" label="Auto-publish fares" description="Publish fare changes immediately without administrator approval." checked={values.autoPublishFares} onChange={(checked) => onChange({ autoPublishFares: checked })} />
+          <ToggleSwitch id="route-create" label="Allow route creation" description="Let authorised operators propose new bus routes. (Stored preference only — not enforced by this prototype.) Routes are created by administrators." checked={values.allowRouteCreation} onChange={(checked) => onChange({ allowRouteCreation: checked })} />
+          <ToggleSwitch id="route-publish" label="Auto-publish fares" description="Publish fare changes immediately. (Stored preference only — not enforced by this prototype.) Fare changes saved by an administrator apply to new journeys at once." checked={values.autoPublishFares} onChange={(checked) => onChange({ autoPublishFares: checked })} />
         </div>
       </PanelSection>
       <PanelSection title="Fare Defaults">
@@ -331,6 +336,7 @@ export function RoutePanel({ values, dirty, saving, onChange, onSave }: PanelPro
           <NumberField id="route-grace" label="Route Change Grace Period" suffix="hrs" value={values.routeChangeGraceHours} onChange={(value) => onChange({ routeChangeGraceHours: value })} />
           <SelectField id="route-currency" label="Default Fare Currency" value={values.defaultFareCurrency} options={CURRENCIES} onChange={(value) => onChange({ defaultFareCurrency: value })} />
         </div>
+        <p className="mt-1 text-[11px] text-[#6e7a91]">The grace period is a stored preference only.</p>
       </PanelSection>
     </PanelShell>
   );

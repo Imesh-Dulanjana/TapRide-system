@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { AlertTriangle, CheckCircle2, Info, RefreshCw, X, XCircle } from 'lucide-react';
 import type { Notice } from '../hooks/useAdminSettings';
 
-// Loading skeleton for the settings page (visible with ?mock=slow).
+// Loading skeleton for the settings page.
 export function SettingsSkeleton() {
   return (
     <div aria-label="Loading settings" className="grid gap-5 lg:grid-cols-[280px_1fr]">
@@ -22,7 +22,7 @@ export function SettingsSkeleton() {
   );
 }
 
-// Full-page load error (visible with ?mock=error), with a retry button.
+// Full-page load error with a retry button.
 export function SettingsLoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div role="alert" className="mx-auto max-w-md rounded-xl border border-[#e4eaf3] bg-white px-6 py-12 text-center">

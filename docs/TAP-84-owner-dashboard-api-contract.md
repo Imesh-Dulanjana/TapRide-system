@@ -1,10 +1,10 @@
 # TAP-84 — Owner Dashboard API Contract (Sprint 3)
 
-Contract for the three backend endpoints the owner dashboard will call once the
-mock layer is switched off (`VITE_USE_MOCK=false`). The frontend already
-implements this contract in
-`frontend/src/features/owner-dashboard/services/dashboardService.ts`; the backend
-team can build against it without reading any React code.
+Contract for the three backend endpoints the owner dashboard calls.
+**Status: implemented** in `backend/routers/owner.py` /
+`backend/services/reports.py` and consumed by
+`frontend/src/features/owner-dashboard/services/dashboardService.ts`. The mock
+layer was removed: the dashboard always shows real data.
 
 ## Sprint 3 integration checklist
 
@@ -30,7 +30,7 @@ team can build against it without reading any React code.
 | --- | --- |
 | Base URL | `VITE_API_BASE_URL` (default `http://localhost:8000`); every path below includes `/api/v1`. |
 | Auth | `Authorization: Bearer <JWT>` on every request. The **owner is resolved from the JWT** — no owner/operator id appears in paths or query params. |
-| Query params | None defined for Sprint 3. The frontend's `?mock=error/empty/slow` params are demo-only and must never be sent to the backend. |
+| Query params | None. |
 | Timestamps | ISO-8601 UTC with `Z` suffix, e.g. `"2026-11-12T14:02:00Z"`. |
 | Money | **Integer** LKR amounts (whole rupees, no decimals/cents), e.g. `48650`. |
 | Content type | `application/json` responses. |
@@ -124,7 +124,7 @@ Example response:
 
 Notes:
 
-- Return the full series the chart should draw (the mock uses 16 hourly slots,
+- Return the full series the chart should draw (the dashboard draws 16 hourly slots,
   5 AM–8 PM); the frontend scales bar heights to the tallest bar.
 - `comparisonPct` is a signed percentage number, not a string.
 

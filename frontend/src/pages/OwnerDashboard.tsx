@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
-import { Bus, CheckCircle2, Info, RefreshCw, Ticket, Users } from 'lucide-react';
+import { Bus, CheckCircle2, RefreshCw, Ticket, Users } from 'lucide-react';
 import ActiveBusesSection from '../features/owner-dashboard/components/ActiveBusesSection';
 import DashboardError, { DashboardSkeleton, SectionEmpty } from '../features/owner-dashboard/components/DashboardStates';
 import QuickActions from '../features/owner-dashboard/components/QuickActions';
 import RevenueCard from '../features/owner-dashboard/components/RevenueCard';
 import StatCard from '../features/owner-dashboard/components/StatCard';
 import { useDashboardData } from '../features/owner-dashboard/hooks/useDashboardData';
-import { IS_DEMO_MODE } from '../features/owner-dashboard/services/dashboardService';
 import type { OverviewStats } from '../features/owner-dashboard/types';
 
 // The page only orchestrates: all fetching lives in the hook and each child
@@ -27,34 +26,20 @@ export default function OwnerDashboard() {
             : `Dashboard updated at ${lastUpdated?.toLocaleTimeString()}.`;
 
   return (
-    <div className="min-h-screen bg-[#f7f9fd] text-[#14213d]">
-      {/* Top bar: operator identity + manual refresh */}
-      <header className="sticky top-0 z-10 border-b border-[#e4eaf3] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-[#2156e8] font-['Manrope',sans-serif] text-xs font-extrabold text-white">
-              {data?.operator.initials ?? '·'}
-            </span>
-            <div>
-              <p className="font-['Manrope',sans-serif] text-[13px] font-extrabold leading-tight">
-                {data?.operator.name ?? 'Loading…'}
-              </p>
-              <p className="text-[10px] font-medium text-[#6e7a91]">{data?.operator.role ?? ''}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={refresh}
-            disabled={refreshing}
-            aria-label="Refresh dashboard data"
-            className="grid h-9 w-9 place-items-center rounded-full bg-[#14213d] text-white transition hover:bg-[#2156e8] disabled:opacity-60"
-          >
-            <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
-          </button>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6">
+    <div className="mx-auto max-w-6xl text-[#14213d]">
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={refresh}
+          disabled={refreshing}
+          aria-label="Refresh dashboard data"
+          title="Refresh dashboard data"
+          className="grid h-9 w-9 place-items-center rounded-full bg-[#14213d] text-white transition hover:bg-[#2156e8] disabled:opacity-60"
+        >
+          <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
+        </button>
+      </div>
+      <div>
         <p aria-live="polite" className="sr-only">{liveMessage}</p>
 
         <p className="text-[10px] font-bold uppercase tracking-[1.7px] text-[#2459dc]">{greeting}</p>
@@ -68,15 +53,11 @@ export default function OwnerDashboard() {
 
         {status === 'success' && data && (
           <>
-            {/* Demo data must never be mistaken for real revenue/operations. */}
-            {IS_DEMO_MODE && (
-              <p className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#f0d9a8] bg-[#fff8e8] px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-[#8a5a00]">
-                <Info className="h-3.5 w-3.5" aria-hidden="true" />
-                Demo data
-                <span className="sr-only"> — sample values, not real revenue or operational data</span>
+            {data.approvalStatus !== 'approved' && (
+              <p role="status" className="mt-4 rounded-xl border border-[#f0d9a8] bg-[#fff8e8] px-4 py-3 text-xs font-semibold text-[#8a5a00]">
+                Your operator account is {data.approvalStatus}. A TapRide administrator must approve it before you can register buses or crew.
               </p>
             )}
-
             {/* Non-blocking refresh failure: warn but keep the data on screen. */}
             {error && (
               <p role="alert" className="mt-4 rounded-xl border border-[#f7d9c4] bg-[#fff4e5] px-4 py-3 text-xs font-semibold text-[#c88921]">
@@ -92,7 +73,7 @@ export default function OwnerDashboard() {
                 <div>
                   <p className="font-['Manrope',sans-serif] text-[13px] font-extrabold">TapRide Operations</p>
                   <p className="text-[11px] text-[#6e7a91]">
-                    {data.operationsOnline ? 'Fleet is active and running normally' : 'Some services are offline'}
+                    {data.operationsOnline ? 'At least one approved bus is in service' : 'No approved buses in service yet'}
                   </p>
                 </div>
               </div>
@@ -101,7 +82,7 @@ export default function OwnerDashboard() {
                   data.operationsOnline ? 'bg-[#e8fbf1] text-[#168454]' : 'bg-[#f0f2f7] text-[#6e7a91]'
                 }`}
               >
-                {data.operationsOnline ? 'ONLINE' : 'OFFLINE'}
+                {data.operationsOnline ? 'ACTIVE' : 'INACTIVE'}
               </span>
             </div>
 
@@ -131,7 +112,7 @@ export default function OwnerDashboard() {
             <QuickActions />
           </>
         )}
-      </main>
+      </div>
     </div>
   );
 }

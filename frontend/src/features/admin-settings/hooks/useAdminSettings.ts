@@ -33,6 +33,7 @@ const OPERATIONAL_FIELD_LABELS: Record<keyof OperationalPreferences, string> = {
   realTimeMonitoring: 'Enable real-time monitoring',
   automaticSettlement: 'Automatic settlement processing',
   requireRouteApproval: 'Require approval for route changes',
+  openJourneyTimeoutHours: 'Open journey time limit (hours)',
 };
 
 function formatValue(value: unknown): string {
@@ -239,12 +240,10 @@ const CATEGORY_LABELS: Record<
     settlementNotifications: 'Settlement notifications',
     securityAlerts: 'Security alerts',
     digestFrequency: 'Digest frequency',
+    lowBalanceThreshold: 'Low-balance threshold (LKR)',
   },
   security: {
-    twoFactorRequired: 'Require 2FA',
-    sessionTimeoutMinutes: 'Session timeout (minutes)',
     passwordExpiryDays: 'Password expiry (days)',
-    restrictLoginToAdminNetwork: 'Restrict logins to admin network',
   },
   'user-management': {
     defaultNewUserRole: 'Default new-user role',

@@ -1,4 +1,5 @@
 import { Bus } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { Journey } from '../../features/journey-history/types';
 import { formatSignedAmount } from '../../features/journey-history/format';
 import StatusBadge from './StatusBadge';
@@ -31,26 +32,15 @@ export default function JourneyCard({ journey }: JourneyCardProps) {
                 <p className="text-[9px] font-medium text-slate-400 md:text-[10px]">
                   {journey.dateTime}
                 </p>
-                {journey.hasReceipt && (
-                  // TODO(Sprint 3): wire this to the receipt endpoint once it exists.
-                  <button
-                    type="button"
-                    aria-disabled="true"
-                    title="Digital receipts will be available soon"
-                    className="cursor-not-allowed text-slate-400"
-                  >
-                    <span className="text-[10px] font-semibold md:text-[11px]">
-                      View digital receipt
-                    </span>
-                    <span className="sr-only">Digital receipts will be available soon</span>
-                  </button>
-                )}
+                <Link to={`/passenger/journeys/${journey.journeyId}`} className="text-[10px] font-semibold text-[#275CE0] hover:underline md:text-[11px]">
+                  {journey.hasReceipt ? 'View digital receipt' : 'View details'}
+                </Link>
               </div>
             </div>
 
             <div className="flex shrink-0 flex-col items-end gap-1.5 pt-0.5">
               <span className="text-[11px] font-bold text-[#E04D65] md:text-[12px]">
-                {formatSignedAmount(journey.fare, 'debit')}
+                {journey.fare === null ? '—' : formatSignedAmount(journey.fare, 'debit')}
               </span>
               <StatusBadge status={journey.status} />
             </div>

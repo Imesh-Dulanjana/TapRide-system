@@ -1,5 +1,4 @@
-// Allowed lists for the dropdowns. Validation and the service both use these,
-// so Sprint 3 only has to match this file for the real API to stay compatible.
+// Allowed lists for the dropdowns; they match the server-side validation.
 
 export interface SelectOption {
   value: string;
@@ -15,13 +14,8 @@ export const TIME_ZONES: SelectOption[] = [
   { value: 'UTC', label: 'UTC (GMT +00:00)' },
 ];
 
-export const CURRENCIES: SelectOption[] = [
-  { value: 'LKR', label: 'Sri Lankan Rupee (LKR)' },
-  { value: 'USD', label: 'US Dollar (USD)' },
-  { value: 'EUR', label: 'Euro (EUR)' },
-  { value: 'GBP', label: 'British Pound (GBP)' },
-  { value: 'INR', label: 'Indian Rupee (INR)' },
-];
+// Wallets, fares and Stripe top-ups are in LKR only.
+export const CURRENCIES: SelectOption[] = [{ value: 'LKR', label: 'Sri Lankan Rupee (LKR)' }];
 
 export const LANGUAGES: SelectOption[] = [
   { value: 'en', label: 'English' },
@@ -41,11 +35,8 @@ export const DEFAULT_ROLES: SelectOption[] = [
   { value: 'admin', label: 'Administrator' },
 ];
 
-export const GATEWAYS: SelectOption[] = [
-  { value: 'payhere', label: 'PayHere' },
-  { value: 'stripe', label: 'Stripe' },
-  { value: 'payoneer', label: 'Payoneer' },
-];
+// The SRS specifies Stripe (sandbox) as the payment gateway.
+export const GATEWAYS: SelectOption[] = [{ value: 'stripe', label: 'Stripe (test mode)' }];
 
 export const SETTLEMENT_SCHEDULES: SelectOption[] = [
   { value: 'daily', label: 'Daily' },

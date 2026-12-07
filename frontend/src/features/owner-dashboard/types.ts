@@ -1,5 +1,4 @@
-// Data shapes shared by the mock layer, the service and every UI component.
-// The real API (Sprint 3) only has to return JSON matching these interfaces.
+// Data shapes shared by the service and every UI component (TAP-84 contract).
 
 export type BusStatus = 'on-time' | 'in-transit' | 'delayed' | 'idle' | 'maintenance';
 
@@ -45,6 +44,7 @@ export interface Bus {
 export interface DashboardData {
   operator: OperatorProfile;
   operationsOnline: boolean;
+  approvalStatus: string;
   stats: OverviewStats;
   revenue: RevenueSummary;
   buses: Bus[];
@@ -57,6 +57,7 @@ export interface DashboardData {
 export interface DashboardSummary {
   operator: OperatorProfile;
   operationsOnline: boolean;
+  approvalStatus: string;
   stats: OverviewStats;
   /** ISO-8601 UTC, e.g. "2026-11-12T14:02:00Z". */
   generatedAt: string;
